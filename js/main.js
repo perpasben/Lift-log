@@ -12,6 +12,7 @@ import { initRest, refreshRest } from './rest.js';
 import { migrate } from './migrate.js';
 import { applyAccent2 } from './theme.js';
 import { loadPhotos } from './photos.js';
+import { createWake } from './logic/wake.js';
 
 const TABS = [['train', 'Train', trainView], ['history', 'History', historyView], ['library', 'Library', libraryView], ['settings', 'Settings', settingsView]];
 
@@ -94,6 +95,16 @@ async function boot() {
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
   }
+}
+// Screen stays on while the app is open and in use; it may sleep after 5 minutes without any interaction.
+if ('wakeLock' in navigator) {
+  const wake = createWake({ request: () => navigator.wakeLock.request('screen') });
+  const poke = () => wake.activity();
+  for (const ev of ['pointerdown', 'touchstart', 'keydown', 'input']) addEventListener(ev, poke, { capture: true, passive: true });
+  let lastScroll = 0;
+  addEventListener('scroll', () => { const n = Date.now(); if (n - lastScroll > 1000) { lastScroll = n; poke(); } }, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => wake.visibility(document.visibilityState === 'visible'));
+  wake.visibility(document.visibilityState === 'visible');
 }
 // iOS ignores user-scalable=no in some modes: block pinch and double-tap zoom explicitly.
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, (e) => e.preventDefault());

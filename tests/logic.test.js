@@ -528,3 +528,26 @@ test('assessLoad: a sustained drop in your lifts only weighs heavily together wi
   assert.equal(r.level, 'rest');
   assert.ok(r.reasons.some((x) => x.kind === 'drop'));
 });
+
+import { createWake } from '../js/logic/wake.js';
+test('wake lock: held while you use the app, released after 5 minutes idle, asked again on the next touch or when you come back', async () => {
+  let now = 0, id = 0; const timers = new Map(); const requests = []; 
+  const setT = (fn, ms) => { timers.set(++id, { fn, at: now + ms }); return id; };
+  const clearT = (t) => timers.delete(t);
+  const advance = (ms) => { now += ms; for (const [k, t] of [...timers]) if (t.at <= now) { timers.delete(k); t.fn(); } };
+  const request = async () => { const l = { released: false, release() { this.released = true; return Promise.resolve(); }, addEventListener() {} }; requests.push(l); return l; };
+  const w = createWake({ request, setT, clearT });
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+
+  w.visibility(true); await tick();
+  assert.equal(w.held, true); assert.equal(requests.length, 1);
+  advance(4 * 60 * 1000 + 59 * 1000); assert.equal(w.held, true);               // 4:59 with nothing happening: still on
+  w.activity(); await tick(); advance(4 * 60 * 1000); assert.equal(w.held, true); // a touch restarts the 5 minutes
+  advance(61 * 1000); assert.equal(w.held, false);                                // 5 minutes after the last touch: released
+  assert.equal(requests[0].released, true);
+  w.activity(); await tick(); assert.equal(w.held, true); assert.equal(requests.length, 2); // the next touch asks again
+  w.visibility(false); assert.equal(w.held, false);                               // app hidden: let go
+  w.visibility(true); await tick(); assert.equal(w.held, true); assert.equal(requests.length, 3);
+  const failing = createWake({ request: async () => { throw new Error('denied'); }, setT, clearT });
+  failing.activity(); await tick(); assert.equal(failing.held, false);            // a refusal never breaks the app
+});
