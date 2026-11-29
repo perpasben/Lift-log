@@ -1,7 +1,8 @@
 import * as db from '../db.js';
 import { h, sheet } from '../ui.js';
 import { icon } from '../icons.js';
-import { muscleLoad, mapHeat, groupLoad, plannedGroups, periodRange, PERIODS, fmtSets, MUSCLE_LABEL } from '../logic/stats.js';
+import { muscleLoad, mapHeat, groupLoad, plannedGroups, periodRange, PERIODS, fmtSets, muscleKeyOf, MUSCLE_LABEL } from '../logic/stats.js';
+import { weightsFor } from '../logic/muscles.js';
 import { accent2 } from '../theme.js';
 
 import { MM } from '../mmdata.js';
@@ -15,6 +16,23 @@ const isoDay = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${St
 function figures(counts, light, full = 10) {
   const muscles = Object.entries(MM.muscles).map(([key, d]) => `<path class="mm" data-m="${key}" fill="${mapHeat(counts[key] || 0, light, '#ff6b1f', full)}" d="${d}"/>`);
   return `<path fill="#16161a" d="${MM.sil}"/><path fill="#25252b" d="${MM.inert}"/>${muscles.join('')}`;
+}
+
+/** Muscles an exercise works and how much: main (1), helps (0.5-0.75), a little (0.25). */
+export function exerciseWeights(ex) {
+  const w = weightsFor(ex) || (muscleKeyOf(ex) ? { [muscleKeyOf(ex)]: 1 } : null);
+  return w ? Object.entries(w).sort((a, b) => b[1] - a[1]) : [];
+}
+
+/** Small body map for one exercise: the muscles it works lit by how much it works them, with a short list. null when unknown. */
+export function exerciseMuscles(ex, { light = accent2().hex } = {}) {
+  const list = exerciseWeights(ex);
+  if (!list.length) return null;
+  const counts = Object.fromEntries(list.map(([k, w]) => [k, w * 10]));
+  const svg = h('div', { class: 'mm-svg mini', html: `<svg viewBox="${MM.viewBox}" role="img" aria-label="Muscles this exercise works">${figures(counts, light, 10)}</svg>` });
+  const word = (w) => (w >= 1 ? 'Main' : w >= 0.5 ? 'Helps' : 'A little');
+  return h('div', { class: 'ex-muscles' }, h('div', { class: 'ex-mh' }, 'Muscles worked'), svg,
+    h('div', { class: 'ex-ml' }, ...list.map(([k, w]) => h('span', { class: `ex-m ${w >= 1 ? 'main' : ''}` }, h('i', { style: `background:${mapHeat(w * 10, light)}` }), `${MUSCLE_LABEL[k]}`, h('em', {}, word(w))))));
 }
 
 /** The body map with its labels, a tap readout and the colour legend. `full` = sets that give the strongest colour. */

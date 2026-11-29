@@ -4,6 +4,7 @@ import { icon } from '../icons.js';
 import { searchExercises, availableAt, akey } from '../logic/substitution.js';
 import { pickExercise, editExercise } from './picker.js';
 import { confirmSheet, sheet } from '../ui.js';
+import { exerciseBody } from './exercisedetail.js';
 
 let mode = 'gyms';
 let q = '';
@@ -44,8 +45,12 @@ async function exercises(body) {
   const res = h('div', { class: 'card' });
   const paint = () => {
     const found = searchExercises(list, q).slice(0, 80);
-    res.replaceChildren(...(found.length ? found.map((e) => h('button', { class: 'row', onclick: async () => { if (await editExercise(e)) paintAll(); } }, h('div', { class: 'grow' }, h('div', { class: 't' }, e.name), h('div', { class: 'd' }, [e.muscle, e.aliases[0]].filter(Boolean).join(' · '))))) : [h('div', { class: 'empty' }, 'No matches')]));
+    res.replaceChildren(...(found.length ? found.map((e) => h('button', { class: 'row', onclick: () => openDetail(e) }, h('div', { class: 'grow' }, h('div', { class: 't' }, e.name), h('div', { class: 'd' }, [e.muscle, e.aliases[0]].filter(Boolean).join(' · '))))) : [h('div', { class: 'empty' }, 'No matches')]));
   };
+  // tapping an exercise shows its detail (photo and muscles); editing is one tap further
+  const openDetail = (e) => sheet((close) => [h('h3', {}, e.name), e.muscle ? h('p', { class: 'muted', style: 'margin:0 0 4px' }, e.muscle) : null,
+    ...exerciseBody(e),
+    h('div', { style: 'display:grid;gap:10px;margin-top:16px' }, h('button', { class: 'btn block', onclick: async () => { close(); if (await editExercise(e)) paintAll(); } }, 'Edit exercise'), h('button', { class: 'btn block', onclick: close }, 'Close'))].filter(Boolean));
   const paintAll = async () => { list.splice(0, list.length, ...(await db.all('exercises'))); paint(); };
   input.addEventListener('input', () => { q = input.value; paint(); });
   body.append(input, res, h('button', { class: 'btn block', style: 'margin-top:14px', onclick: async () => { if (await editExercise(null, q)) paintAll(); } }, 'New exercise'));

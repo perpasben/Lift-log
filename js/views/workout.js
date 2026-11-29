@@ -11,6 +11,8 @@ import { alternativesFor, KIND_LABEL } from '../alternatives.js';
 import { unfinished, buildPending } from '../logic/carryover.js';
 import { akey } from '../logic/substitution.js';
 import { summaryView } from './summary.js';
+import { photoBand } from './exercisedetail.js';
+import { exerciseMuscles } from './musclemap.js';
 
 const NAMES = { push: 'Push', pull: 'Pull', leg: 'Leg', extra: 'Pending exercises', topup: 'Complete the week' };
 const num = (v) => (v.trim() === '' ? null : Number(v.replace(',', '.')));
@@ -178,10 +180,9 @@ function entryEl(ctx, e, repaint) {
         ctx.exs[e.exerciseId] = rec;
         repaint();
       };
-      const head = [h('div', { class: 'menu-h' }, h('h3', {}, ex?.name || 'Exercise'),
-          h('button', { class: 'cam', 'aria-label': ex?.photo ? 'Change photo' : 'Add photo', html: icon('camera'), onclick: async () => { const u = await pickPhoto(700); if (!u) return; close(); await savePhoto(u); } })),
-        h('p', { class: 'how' }, how || 'No description yet. Edit the exercise in Library to add your own notes.')];
-      return [ex?.photo ? h('div', { class: 'menu-hero', style: `background-image:url(${ex.photo})` }, ...head) : h('div', {}, ...head),
+      const head = h('div', { class: 'menu-h' }, h('h3', {}, ex?.name || 'Exercise'),
+        h('button', { class: 'cam', 'aria-label': ex?.photo ? 'Change photo' : 'Add photo', html: icon('camera'), onclick: async () => { const u = await pickPhoto(700); if (!u) return; close(); await savePhoto(u); } }));
+      return [head, h('p', { class: 'how' }, how || 'No description yet. Edit the exercise in Library to add your own notes.'), photoBand(ex), exerciseMuscles(ex),
         alts.length ? h('div', { class: 'alt-box' },
           h('div', { class: 'alt-h' }, `Swap ${ex?.name} for`),
           ...alts.map((a) => h('button', { class: 'row', onclick: () => { close(); swapTo(a.id); } },

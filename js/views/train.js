@@ -13,7 +13,7 @@ import { accent2 } from '../theme.js';
 import { akey } from '../logic/substitution.js';
 import { heroPhoto, photos } from '../photos.js';
 import { icon } from '../icons.js';
-import { howTo } from '../howto.js';
+import { exerciseBody } from './exercisedetail.js';
 import { weeklyCounts, muscleLoad, estimateMinutes, dayKey, fmtSets, MUSCLE_LABEL } from '../logic/stats.js';
 
 const RCOL = { push: '#e8590c', pull: '#4f84ee', leg: '#25a97a' };
@@ -142,7 +142,7 @@ export async function trainView({ nav }) {
     h('div', { class: 'sec-h' }, h('b', {}, doneToday || rest ? 'Next workout' : 'Today\u2019s plan'), h('span', {}, `${plan.length} exercises`)),
     h('div', { class: 'plan' }, ...plan.map((p, i) => {
       const ex = exMap[p.id];
-      return h('button', { class: 'plan-row', onclick: () => sheet((close) => [h('h3', {}, ex.name), h('p', { class: 'muted', style: 'margin:0 0 10px' }, `${p.sets} sets${p.repMax ? ` \u00b7 ${p.repMin === p.repMax ? p.repMax : `${p.repMin}\u2013${p.repMax}`} reps` : ''}`), h('p', { class: 'how' }, howTo(ex) || 'No description yet.'), h('button', { class: 'btn block', style: 'margin-top:16px', onclick: close }, 'Close')]) },
+      return h('button', { class: 'plan-row', onclick: () => sheet((close) => [h('h3', {}, ex.name), h('p', { class: 'muted', style: 'margin:0 0 10px' }, `${p.sets} sets${p.repMax ? ` \u00b7 ${p.repMin === p.repMax ? p.repMax : `${p.repMin}\u2013${p.repMax}`} reps` : ''}`), ...exerciseBody(ex), h('button', { class: 'btn block', style: 'margin-top:16px', onclick: close }, 'Close')]) },
         h('span', { class: 'pn num' }, String(i + 1)),
         h('div', { class: 'grow' }, h('div', { class: 't' }, ex.name), h('div', { class: 'd' }, `${p.sets} sets${p.repMax ? ` \u00b7 ${p.repMin === p.repMax ? p.repMax : `${p.repMin}\u2013${p.repMax}`} reps` : ''}`)),
         h('span', { class: 'chev', html: icon('chev') }));

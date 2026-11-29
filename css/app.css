@@ -409,11 +409,6 @@ button.row:active.alt-row { background: none; }
 .enter-up { animation: enter-up .28s cubic-bezier(.2, .8, .2, 1); }
 @keyframes enter-up { from { opacity: 0; transform: translateY(26px) scale(.985); } }
 
-/* exercise menu: the text sits on top, the photo rises from the bottom */
-.menu-hero { position: relative; margin: -28px -18px 0; padding: 36px 18px 150px; background: #111 right 55% / cover; isolation: isolate; border-radius: 16px 16px 0 0; -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 100%); mask-image: linear-gradient(180deg, #000 62%, transparent 100%); }
-.menu-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(16, 15, 14, .97) 26%, rgba(16, 15, 14, .78) 46%, rgba(16, 15, 14, .1) 66%, rgba(16, 15, 14, .1) 100%); }
-.menu-hero .how { color: #d8d4cf; }
-.sheet .grab { position: relative; z-index: 1; }
 
 /* routine icons */
 .tile-ic { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; margin-bottom: 10px; color: var(--rc); background: color-mix(in srgb, var(--rc) 16%, transparent); }
@@ -501,3 +496,17 @@ button.row:active.alt-row { background: none; }
 .why-list { display: grid; gap: 8px; margin-top: 6px; }
 .why { display: flex; gap: 10px; align-items: baseline; font-size: 16px; }
 .why i { width: 7px; height: 7px; border-radius: 50%; background: var(--ac2); flex: none; transform: translateY(-1px); }
+
+/* exercise detail: photo band (middle of the photo, soft fade top and bottom) and a small muscle map */
+.pic-band { margin: 14px -18px 0; height: 200px; background: #111 center / cover; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 84%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 84%, transparent 100%); }
+.ex-muscles { margin-top: 16px; width: 100%; }
+.ex-mh { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--mu); }
+.mm-svg.mini { margin-top: 6px; }
+.mm-svg.mini { display: flex; justify-content: center; width: 100%; }
+.mm-svg.mini svg { width: 100%; max-width: 330px; height: auto; max-height: 240px; display: block; }
+.mm-svg.mini .mm { pointer-events: none; }
+.ex-ml { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ex-m { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 999px; background: var(--s2); border: 1px solid var(--line); font-size: 14px; }
+.ex-m i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.ex-m em { font-style: normal; color: var(--mu); font-size: 12px; }
+.ex-m.main { border-color: rgba(255, 107, 31, .45); }
