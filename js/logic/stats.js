@@ -100,11 +100,18 @@ export function plannedGroups(routines, assignments, exercises, gyms) {
 }
 
 /** Periods for the muscle map. */
-export const PERIODS = [['d7', 'The last 7 days'], ['d14', 'The last 14 days'], ['d28', 'The last 28 days'], ['d90', 'The last 90 days'], ['year', 'This year'], ['m12', 'The last 12 months'], ['all', 'Since start'], ['custom', 'Custom period']];
+export const PERIODS = [['d7', 'The last 7 days'], ['week', 'This week (Mon\u2013Fri)'], ['d14', 'The last 14 days'], ['d28', 'The last 28 days'], ['d90', 'The last 90 days'], ['year', 'This year'], ['m12', 'The last 12 months'], ['all', 'Since start'], ['custom', 'Custom period']];
+/** Monday 00:00 to Friday 23:59:59.999 of the week `now` falls in (local time). */
+export function weekWindow(now = Date.now()) {
+  const mon = weekStart(now);
+  const fri = new Date(mon); fri.setDate(fri.getDate() + 4); fri.setHours(23, 59, 59, 999);
+  return { from: mon, to: fri.getTime() };
+}
 /** muscleLoad range for a period id. `custom` = {from, to} as YYYY-MM-DD (local days, both included). */
 export function periodRange(id, now = Date.now(), custom = null) {
   const days = { d7: 7, d14: 14, d28: 28, d90: 90, m12: 365 }[id];
   if (days) return { days };
+  if (id === 'week') return weekWindow(now);
   if (id === 'year') return { from: new Date(new Date(now).getFullYear(), 0, 1).getTime(), to: now };
   if (id === 'custom' && custom?.from && custom?.to) {
     const [fy, fm, fd] = custom.from.split('-').map(Number), [ty, tm, td] = custom.to.split('-').map(Number);

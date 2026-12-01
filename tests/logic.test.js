@@ -376,7 +376,9 @@ test('periodRange: rolling days, this year, since start and a custom range (both
   const c = periodRange('custom', now, { from: '2026-11-01', to: '2026-11-10' });
   assert.equal(c.from, new Date(2026, 10, 1).getTime());
   assert.equal(c.to, new Date(2026, 10, 10, 23, 59, 59, 999).getTime());
-  assert.equal(PERIODS.length, 8);
+  assert.equal(PERIODS.length, 9);
+  const wed = new Date(2026, 10, 25, 12).getTime();
+  assert.deepEqual(periodRange('week', wed), { from: new Date(2026, 10, 23).getTime(), to: new Date(2026, 10, 27, 23, 59, 59, 999).getTime() }); // Mon 23 to Fri 27
 });
 
 test('muscleLoad: absolute ranges include only sessions inside them', () => {
@@ -550,4 +552,21 @@ test('wake lock: held while you use the app, released after 5 minutes idle, aske
   w.visibility(true); await tick(); assert.equal(w.held, true); assert.equal(requests.length, 3);
   const failing = createWake({ request: async () => { throw new Error('denied'); }, setT, clearT });
   failing.activity(); await tick(); assert.equal(failing.held, false);            // a refusal never breaks the app
+});
+
+import { weekWindow } from '../js/logic/stats.js';
+import { ROUTINES, seedAssignments } from '../js/seed.js';
+test('This week: Monday to Friday of the current week, from any day of it', () => {
+  const mon = new Date(2026, 10, 23).getTime(), fri = new Date(2026, 10, 27, 23, 59, 59, 999).getTime();
+  for (const d of [23, 25, 27, 29]) assert.deepEqual(weekWindow(new Date(2026, 10, d, 12).getTime()), { from: mon, to: fri }); // 29 Nov is a Sunday: still that week
+  assert.deepEqual(weekWindow(new Date(2026, 10, 30, 8).getTime()), { from: new Date(2026, 10, 30).getTime(), to: new Date(2026, 11, 4, 23, 59, 59, 999).getTime() }); // Monday starts a new one
+});
+
+test('Office plan: Pull has no warm-up face pull (the normal block stays) and the hammer curl is on the cable', () => {
+  const pull = ROUTINES.find((r) => r.id === 'pull');
+  assert.ok(!pull.blocks.some((b) => b.kind === 'warmup'));
+  assert.equal(pull.blocks.flatMap((b) => b.items).filter((i) => i.slotId === 'face-pull').length, 1);
+  const a = seedAssignments();
+  assert.equal(a.find((x) => x.id === akey('hammer', 'office')).exerciseId, 'cable-hammer-curl');
+  assert.equal(a.find((x) => x.id === akey('hammer', 'big')).exerciseId, 'hammer-curl');          // Sportrade is untouched
 });

@@ -52,7 +52,8 @@ export function groupBars(rows, { light = accent2().hex, full = 10 } = {}) {
   return h('div', { class: 'card plain', style: 'margin-top:10px' }, ...rows.map((g) => h('div', { class: 'row', style: 'min-height:44px;padding:10px 2px' }, h('div', { class: 't', style: 'width:96px' }, g.name), h('div', { class: 'mm-bar' }, g.total > 0 ? h('i', { style: `width:${Math.max(6, (g.total / max) * 100)}%;background:${mapHeat(g.top, light, '#ff6b1f', full)}` }) : null), h('div', { class: `muted mono ${g.total > 0 ? '' : 'zero'}`, style: 'width:78px;white-space:nowrap;text-align:right' }, `${fmtSets(g.total)} set${g.total === 1 ? '' : 's'}`))));
 }
 
-export async function muscleMapSection() {
+/** `onPeriod(id)` is called with the chosen period at start and every time it changes (the Train strip follows it). */
+export async function muscleMapSection({ onPeriod } = {}) {
   const [sessions, exList, settings, routines, asgList, gyms] = await Promise.all([db.all('sessions'), db.all('exercises'), db.kvGet('settings', {}), db.all('routines'), db.all('assignments'), db.all('gyms')]);
   const exs = Object.fromEntries(exList.map((e) => [e.id, e]));
   const expected = plannedGroups(routines, Object.fromEntries(asgList.map((a) => [a.id, a.exerciseId])), exs, gyms);
@@ -67,6 +68,7 @@ export async function muscleMapSection() {
 
   const paint = () => {
     label.textContent = periodLabel();
+    onPeriod?.(period);
     const { counts, sessions: n, sets: total } = muscleLoad(sessions, exs, periodRange(period, Date.now(), custom));
     const rows = groupLoad(counts, expected);
     box.replaceChildren(

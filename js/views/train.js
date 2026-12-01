@@ -14,7 +14,7 @@ import { akey } from '../logic/substitution.js';
 import { heroPhoto, photos } from '../photos.js';
 import { icon } from '../icons.js';
 import { exerciseBody } from './exercisedetail.js';
-import { weeklyCounts, muscleLoad, estimateMinutes, dayKey, fmtSets, MUSCLE_LABEL } from '../logic/stats.js';
+import { weeklyCounts, muscleLoad, estimateMinutes, dayKey, fmtSets, weekWindow, MUSCLE_LABEL } from '../logic/stats.js';
 
 const RCOL = { push: '#e8590c', pull: '#4f84ee', leg: '#25a97a' };
 // Segmented ring: one segment per workout in the last 7 days, out of a goal of 4.
@@ -133,8 +133,13 @@ export async function trainView({ nav }) {
   const wk = weeklyCounts(lifting, Date.now(), 6);
   const avg = Math.round((wk.reduce((a, b) => a + b, 0) / wk.length) * 10) / 10;
   const sets2w = muscleLoad(sessions, exMap, { days: 14 }).sets;
+  // the first tile is the last 7 days, unless "This week" is picked in the muscle map: then it counts that week (Mon-Fri), and it remembers
+  const wkWin = weekWindow(Date.now());
+  const thisWeek = lifting.filter((s) => s.start >= wkWin.from && s.start <= wkWin.to).length;
+  const ringKids = (weekMode) => { const n = weekMode ? thisWeek : wk.at(-1); return [h('span', { class: 'si' }, weekRing(n)), h('b', { class: 'num' }, `${n}/4`), h('span', {}, weekMode ? 'this week' : 'last 7 days')]; };
+  const ringEl = h('div', {}, ...ringKids(settings.mapPeriod === 'week'));
   const strip = lifting.length >= 3 ? h('div', { class: 'strip' },
-    h('div', {}, h('span', { class: 'si' }, weekRing(wk.at(-1))), h('b', { class: 'num' }, `${wk.at(-1)}/4`), h('span', {}, 'last 7 days')),
+    ringEl,
     h('div', {}, h('span', { class: 'si', html: icon('history') }), h('b', { class: 'num' }, String(avg)), h('span', {}, 'workouts a week')),
     h('div', {}, h('span', { class: 'si', html: icon('train') }), h('b', { class: 'num' }, String(sets2w)), h('span', {}, 'sets, 2 weeks'))) : null;
 
@@ -163,5 +168,5 @@ export async function trainView({ nav }) {
       row('Pending exercises', extra ? `${extra} waiting` : 'Nothing waiting', () => (active ? toast('Finish the current workout first') : start('extra', nav))),
       row('Complete the week', topupHint, () => (active ? toast('Finish the current workout first') : openTopUp(topPlan, exMap, nav))),
       row('Extras', 'Mobility, abs, farmer\u2019s walk', () => nav.push(extrasView))),
-    await muscleMapSection());
+    await muscleMapSection({ onPeriod: (p) => ringEl.replaceChildren(...ringKids(p === 'week')) }));
 }

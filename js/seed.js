@@ -104,6 +104,7 @@ Reverse Wrist Curl|curl de muneca inverso|Forearms|dumbbell|wr
 Cable Reverse Curl|curl inverso polea|Forearms|cable|wr
 Cable Hip Adduction|aduccion de cadera polea|Adductors|cable|wr
 Cable Hip Flexion|flexion de cadera polea|Hip flexors|cable|wr
+Cable Hammer Curl|curl martillo polea asa|Biceps|cable|wr
 Tibialis Raise|elevacion de tibial|Shins|bodyweight|rr
 Neck Curl|flexion de cuello|Neck|bodyweight|rr
 Cat-Cow|gato-vaca|Mobility|bodyweight|rr
@@ -115,6 +116,7 @@ Hamstring Stretch|estiramiento isquios|Mobility|bodyweight|t
 `.trim();
 
 /** Built-in exercises added after the first release (added to existing data by migrate()). */
+export const ADDED_IN_5 = ['cable-hammer-curl'];
 export const ADDED_IN_4 = ['wrist-curl', 'reverse-wrist-curl', 'cable-reverse-curl', 'cable-hip-adduction', 'cable-hip-flexion', 'tibialis-raise', 'neck-curl'];
 
 export const CATALOG = RAW.split('\n').map((l) => {
@@ -138,7 +140,7 @@ export const ROUTINES = [
     blk('a', 'A', 4, [['chest-press', 10, 12], ['chest-fly', 12, 15]]),
     blk('b', 'B', 4, [['shoulder-press', 8, 12], ['lateral', 12, 15]]),
     blk('c', 'C', 3, [['pushdown', 12, 12], ['overhead-tri', 12, 12]])] },
-  { id: 'pull', name: 'Pull', blocks: [warm('w', 'face-pull', 2, 15),
+  { id: 'pull', name: 'Pull', blocks: [
     blk('a', 'A', 4, [['vert-pull', 8, 12], ['row', 10, 12]]),
     blk('b', 'B', 4, [['face-pull', 15, 20], ['straight-arm', 12, 12]]),
     blk('c', 'C', 3, [['bi-curl', 10, 12], ['hammer', 12, 12]])] },
@@ -162,7 +164,7 @@ const A = {
   office: { 'ext-rot': 'cable-external-shoulder-rotation', 'chest-press': 'cable-chest-press', 'chest-fly': 'standing-cable-chest-fly-lower-position',
     'shoulder-press': 'machine-shoulder-press', lateral: 'cable-lateral-raise', pushdown: 'triceps-pushdown-with-bar', 'overhead-tri': 'cable-overhead-triceps-extension',
     'face-pull': 'face-pull', 'vert-pull': 'pull-up', row: 'seated-machine-row', 'straight-arm': 'straight-arm-lat-pulldown', 'bi-curl': 'cable-curl-with-bar',
-    hammer: 'dumbbell-hammer-curl', squat: 'goblet-squat', 'leg-curl': 'stability-ball-leg-curl', 'split-squat': 'bulgarian-split-squat',
+    hammer: 'cable-hammer-curl', squat: 'goblet-squat', 'leg-curl': 'stability-ball-leg-curl', 'split-squat': 'bulgarian-split-squat',
     calf: 'dumbbell-standing-calf-raise', rdl: 'kettlebell-romanian-deadlift', 'leg-ext': 'leg-extension' },
   big: { 'ext-rot': 'cable-external-shoulder-rotation', 'chest-press': 'bench-press', 'chest-fly': 'pec-deck', 'shoulder-press': 'machine-shoulder-press',
     lateral: 'machine-lateral-raise', pushdown: 'triceps-pushdown-with-bar', 'overhead-tri': 'overhead-cable-triceps-extension-from-upper-position',

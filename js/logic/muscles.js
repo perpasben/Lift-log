@@ -66,6 +66,7 @@ const BY_NAME = {
   'Preacher Curl': { biceps: 1, forearms: 0.25 },
   'Hammer Curl': { biceps: 1, forearms: 0.5 },
   'Dumbbell Hammer Curl': { biceps: 1, forearms: 0.5 },
+  'Cable Hammer Curl': { biceps: 1, forearms: 0.5 },
   'Wrist Curl': { forearms: 1 },
   'Reverse Wrist Curl': { forearms: 1 },
   'Cable Reverse Curl': { forearms: 1, biceps: 0.5 },

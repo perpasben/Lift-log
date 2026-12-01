@@ -47,6 +47,7 @@ export const HOWTO = {
   'Barbell Curl': 'Elbows at your sides. Curl the bar up squeezing the biceps, lower slowly to full extension. No swinging.',
   'Cable Curl With Bar': 'Elbows at your sides, constant tension from the cable. Curl up, squeeze, lower slowly.',
   'Dumbbell Curl': 'Elbows at your sides, palms up. Curl and squeeze, lower slowly to full extension.',
+  'Cable Hammer Curl': 'Single handle on the lowest pulley, one arm at a time. Neutral grip, thumb up, like holding a hammer. Elbow at your side: curl until the forearm is vertical, pause, lower in 2-3 seconds. Step back from the stack so the cable pulls from below.',
   'Hammer Curl': 'Neutral grip (palms facing in). Curl up keeping the elbows still, lower slowly.',
   'Dumbbell Hammer Curl': 'Neutral grip (palms facing in). Curl up keeping the elbows still, lower slowly.',
   'Incline Dumbbell Curl': 'Lie back on an incline bench, arms hanging behind the torso. Curl without moving the elbows, lower to a full stretch.',
