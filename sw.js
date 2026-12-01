@@ -1,4 +1,4 @@
-const VERSION = '0.16.1';
+const VERSION = '0.17.0';
 const BUILD = '__BUILD__';
 const CACHE = `liftlog-${VERSION}-${BUILD}`;
 const ASSETS = [
